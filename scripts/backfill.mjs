@@ -49,6 +49,9 @@ function key() {
 }
 const KEY = DRY ? "" : key();
 
+// e.message for a failed fetch is just "fetch failed" — the real reason is in e.cause
+const detail = (e) => (e.cause ? `${e.message} (${e.cause.code || e.cause.message || e.cause})` : e.message);
+
 async function anki(action, params = {}) {
   const r = await fetch(ANKI, {
     method: "POST",
@@ -166,12 +169,10 @@ async function main() {
         process.exit(1);
       }
       failed++;
-      // e.message for a failed fetch is just "fetch failed" — the real reason is in e.cause
-      const why = e.cause ? `${e.message} (${e.cause.code || e.cause.message || e.cause})` : e.message;
-      console.log(`(${i}/${notes.length}) ⚠ ${word} — ${why}`);
+      console.log(`(${i}/${notes.length}) ⚠ ${word} — ${detail(e)}`);
     }
   }
   console.log(`\nDONE: ${ok} ok, ${failed} failed of ${notes.length}.`);
 }
 
-main().catch((e) => { console.error("FATAL:", e.message); process.exit(1); });
+main().catch((e) => { console.error("FATAL:", detail(e)); process.exit(1); });
