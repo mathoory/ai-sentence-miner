@@ -1,0 +1,6 @@
+# Line endings are repo-controlled, not per-machine.
+# Every tracked file here is text (Node, Markdown, JSON), so: LF in the index
+# and LF in the working tree, on every platform. Without this, each machine's
+# core.autocrlf decides, and Git warns "LF will be replaced by CRLF" whenever
+# it touches a file whose endings don't match.
+* text=auto eol=lf
