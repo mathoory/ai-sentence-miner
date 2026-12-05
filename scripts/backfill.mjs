@@ -166,7 +166,9 @@ async function main() {
         process.exit(1);
       }
       failed++;
-      console.log(`(${i}/${notes.length}) ⚠ ${word} — ${e.message}`);
+      // e.message for a failed fetch is just "fetch failed" — the real reason is in e.cause
+      const why = e.cause ? `${e.message} (${e.cause.code || e.cause.message || e.cause})` : e.message;
+      console.log(`(${i}/${notes.length}) ⚠ ${word} — ${why}`);
     }
   }
   console.log(`\nDONE: ${ok} ok, ${failed} failed of ${notes.length}.`);
