@@ -13,7 +13,7 @@ Cards also get **Argentine-accent audio** (ElevenLabs, voice "Agustín") on `wor
 - **Be terse.** No narration, no preamble. One line per card: `✓ <lemma> (note <id>)`.
 - **First invocation only**: verify deck/note-type/fields exist (per SKILL.md). Cache the result; subsequent calls skip verification.
 - **Batch lists.** Comma/whitespace/newline-separated → one `addNotes` call, not a loop.
-- **Don't dedupe by default.** AnkiConnect's first-field uniqueness handles it. Only run `findNotes` if the user passes `--check-dupes`.
+- **Don't dedupe by default.** Only run `findNotes` if the user passes `--check-dupes`. Do always `canAddNotes` before a batch, though — that is batch integrity, not deduping: `addNotes` rejects the entire call over one duplicate first field, so a single already-mined word silently costs you the whole list. Add the addable notes, report the rest as `⚠ <lemma> already exists`.
 - **Adding a profile**: copy `profiles/_template.md`, name it `<language-code>-<learner>.md`, fill in. Skill core does not change.
 
 ## Audio (ElevenLabs → Anki)
@@ -21,6 +21,7 @@ Cards also get **Argentine-accent audio** (ElevenLabs, voice "Agustín") on `wor
 - **One path:** `scripts/backfill.mjs`. The skill, after creating cards, runs `node scripts/backfill.mjs --notes <ids>`. To catch up the whole deck, run it with no args. Never hand-write `[sound:...]` fields.
 - **Credit-aware by design.** The script pre-flights the ElevenLabs plan. Agustín is a *library voice* → needs a **paid** plan. On the free tier the script skips cleanly and leaves cards text-only; rerun on a paid plan to fill them. So: mine anytime on any plan; re-up + run the script occasionally to fill audio; downgrade. The mp3s live permanently in Anki, so you only ever pay for *new* audio.
 - **Setup:** needs `ELEVENLABS_API_KEY` in `.env` (gitignored). Full details in [docs/TTS_SETUP.md](docs/TTS_SETUP.md). Voice/model/scope live in the profile's `tts` block; the deck/voice constants are mirrored at the top of `backfill.mjs`.
+- **Second sense of an already-mined word:** give it a unique first field with a parenthetical — `el piso (edificio)` alongside the existing `el piso`. Anki only requires the first field to be unique. `backfill.mjs` strips a trailing `(...)` before synthesis, so Agustín still says "el piso", while the field and the mp3 filename keep the qualifier — so the two cards get distinct media.
 - **Gotcha:** keep Anki's Browse window closed during an audio run — an open editor silently clobbers `updateNoteFields`.
 
 ## When MCP tools fail
