@@ -129,6 +129,10 @@ async function main() {
   for (const n of notes) {
     i++;
     const word = n.fields.Word.value.trim();
+    // A trailing "(disambiguator)" keeps the first field unique for a second sense
+    // (e.g. "el piso (edificio)"). Keep it in the field and in the filename, but
+    // don't read it aloud.
+    const spoken = word.replace(/\s*\([^)]*\)\s*$/, "").trim() || word;
     const sentence = stripHtml(n.fields["Example Sentence"].value);
     if (!sentence) { console.log(`(${i}/${notes.length}) skip "${word}": empty sentence`); continue; }
 
@@ -148,7 +152,7 @@ async function main() {
       const fields = {};
       if (doWord) {
         const p = resolve(TMP, wf);
-        await synth(word, p);
+        await synth(spoken, p);
         await anki("storeMediaFile", { filename: wf, path: p });
         unlinkSync(p);
         fields.word_audio = `[sound:${wf}]`;
